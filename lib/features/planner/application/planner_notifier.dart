@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/logging/log_providers.dart';
 import '../../../core/providers/clock_provider.dart';
 import '../data/route_repository.dart';
 import '../domain/departure_calculator.dart';
@@ -28,8 +29,10 @@ class PlannerNotifier extends AsyncNotifier<PlannerData> {
             options,
             now: ref.read(clockProvider)(),
           );
+      ref.read(appLoggerProvider).info('Pencarian rute selesai: ${advice.length} opsi');
       state = AsyncData(current.copyWith(results: advice, request: request, isSubmitting: false, clearSearchError: true));
-    } catch (_) {
+    } catch (error) {
+      ref.read(appLoggerProvider).error('Pencarian rute gagal', error: error);
       state = AsyncData(current.copyWith(isSubmitting: false, searchError: 'Gagal memuat rute. Silakan coba lagi.'));
     }
   }

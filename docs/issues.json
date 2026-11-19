@@ -1,0 +1,124 @@
+[
+  {
+    "title": "Rute selain Tebet ke Bandara menampilkan pesan yang menyesatkan",
+    "labels": [
+      "bug"
+    ],
+    "body": "## Deskripsi\nData rute hanya memuat satu pasangan (Tebet ke Bandara Soekarno-Hatta), tetapi kedua dropdown menawarkan semua lokasi. Memilih pasangan lain, misalnya Bandara ke Tebet, menampilkan \"Tidak ada opsi yang sempat dikejar. Coba jam tiba yang lebih longgar.\" padahal penyebabnya data rute belum ada.\n\n## Bukti di kode\n`assets/data/routes.json` (satu pasangan), `RouteRepository.findOptions` (menyaring asal dan tujuan), `PlannerScreen._buildResults` (satu pesan untuk semua hasil kosong).\n\n## Hasil yang diharapkan\nPengguna melihat pesan berbeda untuk \"rute belum tersedia\" dan \"tidak ada yang sempat dikejar\".\n\n## Usulan perbaikan\nKembalikan status dari repository, atau batasi dropdown tujuan ke pasangan yang punya data.\n\n_Ditemukan lewat tinjauan kode saat menyiapkan release candidate. Verifikasi dulu sebelum menutup._"
+  },
+  {
+    "title": "Validasi jam tiba memakai waktu sekarang yang sudah usang",
+    "labels": [
+      "bug"
+    ],
+    "body": "## Deskripsi\nWaktu sekarang diambil sekali saat formulir dibangun, lalu dipakai oleh validator. Kalau layar dibiarkan terbuka, jam yang sudah lewat tetap dianggap valid sampai ada pembangunan ulang.\n\n## Bukti di kode\n`PlannerScreen._buildForm` menyimpan `now` dan `validator: (value) => Validators.arriveBy(value, now)`.\n\n## Hasil yang diharapkan\nValidator selalu memakai waktu saat tombol Cari Rute ditekan.\n\n## Usulan perbaikan\nBaca `clockProvider` di dalam validator, bukan saat membangun formulir.\n\n_Ditemukan lewat tinjauan kode saat menyiapkan release candidate. Verifikasi dulu sebelum menutup._"
+  },
+  {
+    "title": "Jam tiba tidak bisa diisi untuk hari berikutnya",
+    "labels": [
+      "bug"
+    ],
+    "body": "## Deskripsi\nJam tiba selalu dianggap hari ini dan jam yang sudah lewat ditolak. Pengguna yang ingin berangkat besok pagi tidak bisa merencanakannya.\n\n## Bukti di kode\n`Validators.parseTime` memakai tanggal hari ini dan `Validators.arriveBy` menolak waktu sebelum `now`.\n\n## Hasil yang diharapkan\nPengguna bisa memilih tanggal atau hari berikutnya.\n\n## Usulan perbaikan\nTambah pilihan tanggal (hari ini atau besok) pada formulir planner.\n\n_Ditemukan lewat tinjauan kode saat menyiapkan release candidate. Verifikasi dulu sebelum menutup._"
+  },
+  {
+    "title": "Jadwal Kereta Bandara hanya dicari pada hari yang sama dengan jam tiba",
+    "labels": [
+      "bug"
+    ],
+    "body": "## Deskripsi\nUntuk moda berjadwal, kalkulator hanya menimbang jadwal pada tanggal jam tiba. Jam tiba dini hari (misalnya 00:30) membuang opsi Kereta Bandara walaupun ada keberangkatan malam sebelumnya.\n\n## Bukti di kode\n`DepartureCalculator._pickDeparture` membangun `midnight` dari tanggal `arriveBy`.\n\n## Hasil yang diharapkan\nJadwal hari sebelumnya ikut dipertimbangkan.\n\n## Usulan perbaikan\nGabungkan jadwal hari jam tiba dan hari sebelumnya, lalu ambil yang terakhir sebelum batas.\n\n_Ditemukan lewat tinjauan kode saat menyiapkan release candidate. Verifikasi dulu sebelum menutup._"
+  },
+  {
+    "title": "Pengguna dikeluarkan tanpa penjelasan saat sesi berakhir",
+    "labels": [
+      "bug"
+    ],
+    "body": "## Deskripsi\nKetika server menjawab 401 (token kedaluwarsa atau tidak sah), aplikasi mengosongkan sesi dan kembali ke layar masuk tanpa pesan. Pengguna tidak tahu mengapa harus masuk lagi.\n\n## Bukti di kode\n`RemoteSavedTripRepository._ensureSuccess` memanggil `onUnauthorized`; `App` memanggil `popUntil` ke layar awal; `LoginScreen` tidak menerima pesan apa pun.\n\n## Hasil yang diharapkan\nLayar masuk menampilkan pesan seperti \"Sesi berakhir, silakan masuk lagi\".\n\n## Usulan perbaikan\nSimpan alasan keluar di state autentikasi dan tampilkan di layar masuk.\n\n_Ditemukan lewat tinjauan kode saat menyiapkan release candidate. Verifikasi dulu sebelum menutup._"
+  },
+  {
+    "title": "Kesalahan validasi server (422) tampil sebagai kode, bukan penjelasan",
+    "labels": [
+      "bug"
+    ],
+    "body": "## Deskripsi\nServer menjawab 422 dengan `detail` berupa daftar. Aplikasi hanya mengenali `detail` bertipe teks, sehingga pengguna melihat \"Server mengembalikan kesalahan (kode 422)\".\n\n## Bukti di kode\n`RemoteAuthRepository._detail` hanya mengambil `detail` bertipe String.\n\n## Hasil yang diharapkan\nPesan kesalahan yang bisa dipahami, misalnya \"Format email tidak valid\".\n\n## Usulan perbaikan\nBaca `detail[0].msg` bila `detail` berupa daftar.\n\n_Ditemukan lewat tinjauan kode saat menyiapkan release candidate. Verifikasi dulu sebelum menutup._"
+  },
+  {
+    "title": "Kunci penanda tangan JWT bawaan tertanam di kode",
+    "labels": [
+      "bug",
+      "security"
+    ],
+    "body": "## Deskripsi\nBila variabel lingkungan `JWT_SECRET` tidak diisi, server memakai kunci bawaan yang tertulis di repositori publik. Siapa pun dapat memalsukan token yang diterima server.\n\n## Bukti di kode\n`backend/app/security.py` (`JWT_SECRET` dengan nilai bawaan). Release candidate hanya menambah peringatan di log saat server mulai.\n\n## Hasil yang diharapkan\nServer menolak berjalan di mode produksi tanpa `JWT_SECRET`.\n\n## Usulan perbaikan\nTambah variabel `APP_ENV=production` yang mewajibkan `JWT_SECRET`, dan gagal saat startup bila kosong.\n\n_Ditemukan lewat tinjauan kode saat menyiapkan release candidate. Verifikasi dulu sebelum menutup._"
+  },
+  {
+    "title": "CORS terbuka untuk semua asal",
+    "labels": [
+      "bug",
+      "security"
+    ],
+    "body": "## Deskripsi\nServer mengizinkan permintaan dari asal mana pun.\n\n## Bukti di kode\n`backend/app/main.py`: `allow_origins=[\"*\"]`.\n\n## Hasil yang diharapkan\nHanya asal aplikasi yang diizinkan.\n\n## Usulan perbaikan\nBaca daftar asal dari variabel lingkungan `CORS_ORIGINS`.\n\n_Ditemukan lewat tinjauan kode saat menyiapkan release candidate. Verifikasi dulu sebelum menutup._"
+  },
+  {
+    "title": "Tidak ada pembatasan percobaan masuk",
+    "labels": [
+      "bug",
+      "security"
+    ],
+    "body": "## Deskripsi\nEndpoint masuk dapat dicoba tanpa batas sehingga rentan terhadap tebakan kata sandi.\n\n## Bukti di kode\n`backend/app/auth.py`, fungsi `login`, tidak membatasi percobaan per email atau per alamat.\n\n## Hasil yang diharapkan\nPercobaan berulang yang gagal diperlambat atau ditolak sementara (HTTP 429).\n\n## Usulan perbaikan\nTambah pembatas laju per alamat dan per email, dan catat pemblokiran di log.\n\n_Ditemukan lewat tinjauan kode saat menyiapkan release candidate. Verifikasi dulu sebelum menutup._"
+  },
+  {
+    "title": "Menyimpan rute yang sama dua kali membuat entri ganda",
+    "labels": [
+      "bug"
+    ],
+    "body": "## Deskripsi\nSetiap penyimpanan dari kartu hasil membuat id baru, jadi rute yang sama dapat tersimpan berkali-kali tanpa peringatan.\n\n## Bukti di kode\n`SavedTripFormScreen._submit` memakai `idGeneratorProvider` untuk perjalanan baru dan tidak memeriksa kesamaan asal, tujuan, dan jam tiba.\n\n## Hasil yang diharapkan\nPengguna diberi tahu bahwa perjalanan serupa sudah ada.\n\n## Usulan perbaikan\nPeriksa kesamaan sebelum menyimpan dan tawarkan membuka entri yang ada.\n\n_Ditemukan lewat tinjauan kode saat menyiapkan release candidate. Verifikasi dulu sebelum menutup._"
+  },
+  {
+    "title": "Isi asal otomatis dari lokasi pengguna",
+    "labels": [
+      "enhancement"
+    ],
+    "body": "## Deskripsi\nPengguna yang sedang terburu-buru harus memilih asal secara manual.\n\n## Bukti di kode\nFitur lanjutan P7 yang belum dikerjakan.\n\n## Hasil yang diharapkan\nTombol \"Gunakan lokasi saya\" memilih lokasi terdekat dari daftar, dengan penanganan izin ditolak dan layanan lokasi mati.\n\n## Usulan perbaikan\nPakai paket lokasi dan tambahkan koordinat pada data rute.\n\n_Ditemukan lewat tinjauan kode saat menyiapkan release candidate. Verifikasi dulu sebelum menutup._"
+  },
+  {
+    "title": "Pengingat notifikasi pada waktu berangkat",
+    "labels": [
+      "enhancement"
+    ],
+    "body": "## Deskripsi\nPengguna harus memantau jam sendiri untuk tahu kapan berangkat.\n\n## Bukti di kode\nFitur lanjutan P7 yang belum dikerjakan.\n\n## Hasil yang diharapkan\nNotifikasi muncul pada waktu berangkat paling lambat, dan dibatalkan saat perjalanan dihapus.\n\n## Usulan perbaikan\nPakai notifikasi lokal, simpan pengingat, dan tangani izin notifikasi.\n\n_Ditemukan lewat tinjauan kode saat menyiapkan release candidate. Verifikasi dulu sebelum menutup._"
+  },
+  {
+    "title": "Ganti data contoh dengan data riset dan tambah pasangan rute",
+    "labels": [
+      "enhancement"
+    ],
+    "body": "## Deskripsi\nDurasi, tarif, dan jadwal Kereta Bandara di `routes.json` adalah data contoh.\n\n## Bukti di kode\n`assets/data/routes.json`, README bagian Catatan data.\n\n## Hasil yang diharapkan\nData bersumber dari jadwal resmi dengan sumber dicantumkan, dan memuat lebih dari satu pasangan rute.\n\n## Usulan perbaikan\nKumpulkan data jadwal dan tarif, lalu tulis sumbernya di README.\n\n_Ditemukan lewat tinjauan kode saat menyiapkan release candidate. Verifikasi dulu sebelum menutup._"
+  },
+  {
+    "title": "Pemilih jam menggantikan input teks HH:mm",
+    "labels": [
+      "enhancement"
+    ],
+    "body": "## Deskripsi\nJam tiba diketik manual dalam format HH:mm sehingga mudah salah ketik.\n\n## Bukti di kode\n`PlannerScreen` dan `SavedTripFormScreen` memakai `TextFormField` dengan validasi format.\n\n## Hasil yang diharapkan\nPengguna memilih jam lewat pemilih waktu.\n\n## Usulan perbaikan\nGunakan `showTimePicker` dengan tetap menyediakan input teks sebagai alternatif.\n\n_Ditemukan lewat tinjauan kode saat menyiapkan release candidate. Verifikasi dulu sebelum menutup._"
+  },
+  {
+    "title": "Tarik-untuk-segarkan dan paginasi pada daftar perjalanan tersimpan",
+    "labels": [
+      "enhancement"
+    ],
+    "body": "## Deskripsi\nDaftar dimuat sekali dan tidak punya cara menyegarkan selain membuka ulang layar. Server mengembalikan semua perjalanan sekaligus.\n\n## Bukti di kode\n`SavedTripsScreen` dan `GET /api/trips`.\n\n## Hasil yang diharapkan\nPengguna dapat menarik daftar untuk menyegarkan, dan server mendukung paginasi.\n\n## Usulan perbaikan\nTambah `RefreshIndicator` dan parameter halaman pada endpoint.\n\n_Ditemukan lewat tinjauan kode saat menyiapkan release candidate. Verifikasi dulu sebelum menutup._"
+  },
+  {
+    "title": "Tambah logging saat aplikasi berjalan (release candidate)",
+    "labels": [
+      "enhancement"
+    ],
+    "body": "## Deskripsi\nTanpa log, masalah yang terjadi saat aplikasi berjalan sulit dilacak.\n\n## Bukti di kode\nTugas P10 (release candidate).\n\n## Hasil yang diharapkan\nBackend mencatat setiap permintaan beserta id permintaan dan kejadian autentikasi; aplikasi mencatat panggilan API, aksi penting, dan kesalahan, dengan layar Log Aplikasi.\n\n## Usulan perbaikan\nSudah dikerjakan di release candidate ini. Tutup dengan commit yang menulis `Fixes #nomor`.\n\n_Ditemukan lewat tinjauan kode saat menyiapkan release candidate. Verifikasi dulu sebelum menutup._"
+  },
+  {
+    "title": "Siapkan berkas APK release",
+    "labels": [
+      "enhancement"
+    ],
+    "body": "## Deskripsi\nAplikasi belum punya berkas pemasangan Android.\n\n## Bukti di kode\nTugas P10 (release candidate).\n\n## Hasil yang diharapkan\nSkrip membuat `leave-by-rc1.apk` beserta checksum SHA256, dan APK dilampirkan pada GitHub Release pra-rilis.\n\n## Usulan perbaikan\nSudah dikerjakan di release candidate ini (`scripts/build-apk.ps1`). Tutup dengan commit yang menulis `Fixes #nomor`.\n\n_Ditemukan lewat tinjauan kode saat menyiapkan release candidate. Verifikasi dulu sebelum menutup._"
+  }
+]

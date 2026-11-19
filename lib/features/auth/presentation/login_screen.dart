@@ -40,7 +40,17 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
   Widget build(BuildContext context) {
     final form = ref.watch(loginFormProvider);
     return Scaffold(
-      appBar: AppBar(title: const Text('Masuk')),
+      appBar: AppBar(
+        title: const Text('Masuk'),
+        actions: [
+          IconButton(
+            key: const Key('openLogsFromLoginButton'),
+            icon: const Icon(Icons.receipt_long_outlined),
+            tooltip: 'Log aplikasi',
+            onPressed: () => Navigator.pushNamed(context, AppRoutes.logs),
+          ),
+        ],
+      ),
       body: Center(
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 420),

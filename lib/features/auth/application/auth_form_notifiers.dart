@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/logging/log_providers.dart';
 import '../../../core/network/api_exception.dart';
 import '../data/auth_providers.dart';
 import 'auth_notifier.dart';
@@ -31,6 +32,7 @@ class LoginFormNotifier extends AutoDisposeNotifier<AuthFormState> {
       return true;
     } catch (error) {
       final message = error is ApiException ? error.message : 'Gagal masuk. Coba lagi.';
+      ref.read(appLoggerProvider).warning('Masuk gagal: $message');
       state = AuthFormState(errorMessage: message);
       return false;
     }
@@ -53,6 +55,7 @@ class RegisterFormNotifier extends AutoDisposeNotifier<AuthFormState> {
       return true;
     } catch (error) {
       final message = error is ApiException ? error.message : 'Gagal mendaftar. Coba lagi.';
+      ref.read(appLoggerProvider).warning('Daftar gagal: $message');
       state = AuthFormState(errorMessage: message);
       return false;
     }

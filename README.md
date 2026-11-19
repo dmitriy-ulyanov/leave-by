@@ -130,7 +130,7 @@ Untuk build rilis, pastikan `AndroidManifest.xml` utama memuat `<uses-permission
 
 | Fitur | Manfaat bagi pengguna | Status |
 |---|---|---|
-| Autentikasi (daftar, masuk, keluar) | Perjalanan tersimpan menjadi milik pribadi dan tidak terlihat orang lain; tetap masuk setelah aplikasi ditutup | Kode dan test ditulis, belum dijalankan di perangkat |
+| Autentikasi (daftar, masuk, keluar) | Perjalanan tersimpan menjadi milik pribadi dan tidak terlihat orang lain; tetap masuk setelah aplikasi ditutup | Ada, test lulus; belum dijalankan di perangkat |
 | Lokasi | Asal terisi otomatis dari posisi saat ini, jadi pengguna yang terburu-buru tidak perlu mengetik | Belum |
 | Notifikasi | Pengingat tepat pada waktu berangkat paling lambat, jadi pengguna tidak perlu memantau jam sendiri | Belum |
 
@@ -140,47 +140,16 @@ Catatan keamanan autentikasi: kata sandi disimpan di server sebagai hash scrypt 
 
 | Bagian | Status |
 |---|---|
-| `DepartureCalculator` + unit test | Ada, `flutter test` lulus |
-| Planner (enam state UI) + widget test | Ada, `flutter test` lulus |
-| Spesifikasi arsitektur (`ARCHITECTURE.md`, P2) | Ada |
-| Perjalanan Tersimpan: CRUD, state management, penyimpanan lokal (P4, P5) | Ada, di-tag `p4-p5` |
-| Backend FastAPI + `RemoteSavedTripRepository` + unit test API (P6) | Ada, `flutter test` lulus |
-| Autentikasi: backend (32 test lulus) dan layar masuk, daftar, keluar | Ditulis, test Flutter belum dijalankan |
-| Lokasi dan notifikasi (P7) | Belum |
-| Layout adaptif, keyboard-safe, aksesibilitas dasar, feedback aksi (P8) | Kode dan test ditulis, belum dijalankan |
+| Kalkulator waktu berangkat, Planner, Perjalanan Tersimpan (P4, P5) | Ada, test lulus |
+| Backend FastAPI dan integrasi API (P6) | Ada, test lulus |
+| Autentikasi (P7) dan layout, keyboard, aksesibilitas, feedback (P8) | Ada, 125 test Flutter lulus |
+| Logging backend dan aplikasi (P10) | Ditulis. 41 test backend lulus, test Flutter belum dijalankan |
+| Skrip pembuat APK dan draf issue (P10) | Ditulis, belum dijalankan |
+| Lokasi dan notifikasi (sisa fitur lanjutan P7) | Belum |
+| Deployment online (P9) | Belum (belum ada server) |
+| Demo P5 dan P6, screenshot P8 | Belum |
 | Arsitektur hasil AI dan prototype layar (P3) | Belum |
-| Data jadwal asli | Belum |
-| Demo P5 dan P6, isi `docs/ai-prompts.md` | Belum |
-
-## Lokasi kode Local Data & Persistence (untuk reviewer P5)
-
-- Model data: `lib/features/saved_trips/domain/saved_trip.dart`
-- Penyimpanan lokal (`shared_preferences`, JSON): `lib/features/saved_trips/data/local_saved_trip_repository.dart`
-- Pemetaan JSON: `lib/features/saved_trips/data/saved_trip_json.dart`
-- Kontrak repository: `lib/features/saved_trips/data/saved_trip_repository.dart`
-- Persistence test: `test/features/saved_trips/data/local_saved_trip_repository_test.dart` dan `test/features/saved_trips/presentation/persistence_flow_test.dart`
-
-## Lokasi kode state management (untuk reviewer P4)
-
-- `lib/features/planner/application/planner_notifier.dart`
-- `lib/features/saved_trips/application/saved_trips_notifier.dart` dan `saved_trip_form_notifier.dart`
-- Widget hanya memanggil method notifier dan membaca state lewat `ref.watch`.
-
-## Lokasi kode integrasi API (untuk reviewer P6)
-
-- Koneksi ke API: `lib/features/saved_trips/data/remote_saved_trip_repository.dart` (GET, PUT, DELETE ke `/api/trips`)
-- Alamat server dan pilihan penyimpanan: `lib/core/config/api_config.dart`
-- Penanganan kesalahan: `lib/core/network/api_exception.dart`
-- Backend: `backend/app/main.py`
-- Unit test API: `test/features/saved_trips/data/remote_saved_trip_repository_test.dart` dan `saved_trip_json_test.dart`
-
-## Lokasi kode autentikasi (untuk reviewer P7)
-
-- Backend: `backend/app/auth.py` (daftar, masuk, `/me`, pelindung rute), `backend/app/security.py` (hash kata sandi dan token)
-- Data perjalanan per pengguna: `backend/app/main.py` dan `backend/app/models.py`
-- Flutter: `lib/features/auth/` (`data/` repository dan penyimpanan sesi, `application/` notifier, `presentation/` layar masuk, daftar, dan `AuthGate`)
-- Token dikirim ke API perjalanan di `lib/features/saved_trips/data/remote_saved_trip_repository.dart`; respons 401 otomatis mengeluarkan pengguna
-- Test: `backend/tests/test_auth.py`, `backend/tests/test_trips.py`, dan `test/features/auth/`
+| Bagian "ISI SENDIRI" di `docs/ai-prompts.md` | Belum |
 
 ## Panduan P8 dan empat screenshot untuk reviewer
 
@@ -204,4 +173,31 @@ Interpretasi "4 screenshot" di atas (satu per butir) sebaiknya dikonfirmasi ke d
 - Aksesibilitas: `tooltip` dan `Semantics` di `saved_trip_tile.dart`, `route_option_card.dart`, dan `error_view.dart`; label pada indikator loading
 - Feedback aksi: `planner_screen.dart`, `saved_trips_screen.dart` (Urungkan), `saved_trip_form_screen.dart`, layar masuk dan daftar
 - Test: `test/ui/` (layout, keyboard, aksesibilitas termasuk pedoman target sentuh, dan feedback)
+
+## Release candidate (P10)
+
+### Logging
+
+**Backend.** Setiap permintaan dicatat dengan metode, jalur, status, durasi, dan id permintaan (juga dikirim balik di header `X-Request-ID`, jadi satu keluhan pengguna bisa ditelusuri ke baris log yang tepat). Kejadian autentikasi (daftar, masuk berhasil, masuk gagal, token ditolak) dan kesalahan tidak tertangani (lengkap dengan jejak tumpukan, dan pengguna menerima JSON berisi `requestId`) juga dicatat. Log keluar ke layar dan ke berkas `backend/logs/leave_by.log` (berputar, 1 MB kali 3). Pengaturan: `LOG_LEVEL` (bawaan INFO) dan `LOG_FILE` (kosongkan untuk mematikan berkas). Saat server mulai, log memperingatkan bila `JWT_SECRET` masih nilai bawaan.
+
+Yang **tidak** dicatat: kata sandi, token, badan permintaan, dan email utuh (disamarkan menjadi `d***@contoh.com`).
+
+**Aplikasi.** Panggilan API (metode, jalur, status, durasi), aksi penting (masuk, keluar, simpan, hapus, pencarian), perpindahan layar, dan kesalahan Flutter yang tidak tertangani disimpan di memori (300 entri terakhir). Buka layar **Log Aplikasi** lewat ikon struk di bilah atas (juga tersedia di layar masuk), lalu segarkan, salin semua, atau hapus. Kata sandi dan token disamarkan sebelum disimpan.
+
+Menelusuri masalah: ambil log dari layar Log Aplikasi, cari baris `-> 4xx` atau `-> 5xx`, lalu cari di `backend/logs/leave_by.log` jam yang sama.
+
+### Berkas APK
+
+```powershell
+.\scripts\build-apk.ps1 -Local                                  # APK mandiri: tanpa login, data disimpan di perangkat
+.\scripts\build-apk.ps1 -ApiBaseUrl https://alamat-server       # APK yang memakai server
+```
+
+Skrip menambahkan izin INTERNET dan nama aplikasi ke manifest Android, menjalankan `flutter test`, membangun APK rilis, lalu menaruh `dist\leave-by-rc1.apk` beserta checksum SHA256. Build pertama lama karena mengunduh Gradle. APK ditandatangani dengan kunci debug bawaan Flutter, cukup untuk pemasangan manual tetapi tidak untuk Play Store. Berkas dilampirkan pada **GitHub Release** (pra-rilis `v1.0.0-rc.1`), bukan di-commit ke repo.
+
+Play Store tidak ditempuh: butuh akun pengembang berbayar, nama paket yang bukan `com.example`, kunci tanda tangan rilis, dan persyaratan pengujian dari Google.
+
+### Issue
+
+`docs/issues-draft.md` dan `docs/issues.json` berisi 17 draf issue (10 bug, 7 fitur) hasil tinjauan kode. Verifikasi sebelum dibuat. Pembuatan massal: `.\scripts\create-issues.ps1` (butuh GitHub CLI dan `gh auth login` lewat browser). Issue "logging" dan "APK" ditutup oleh pekerjaan ini lewat commit yang menulis `Fixes #nomor`.
 

@@ -149,6 +149,17 @@ UI requirements:
 * Use cards, chips (Tercepat, Termurah, Paling aman), simple forms, a confirmation dialog before delete and empty states.
 * Do not add charts, maps or animations in the first version.
 
+Logging rules:
+
+* The backend logs every request (method, path, status, duration, request id), authentication events and unhandled errors with stack traces; it never logs passwords, tokens, request bodies or full emails.
+* Every response carries `X-Request-ID`; unhandled errors answer 500 with a JSON body that contains the same id.
+* The app keeps the last 300 log entries in memory, logs API calls through a logging HTTP client, logs important actions, navigation and unhandled Flutter errors, redacts secrets, and shows the entries on a Log screen that can be copied.
+
+Release rules:
+
+* A release candidate is a GitHub pre-release with a debug-signed APK and its SHA256 checksum; the APK is not committed to the repository.
+* The standalone APK uses `--dart-define=STORAGE=local`; the server APK uses `--dart-define=API_BASE_URL=<url>`.
+
 UI quality rules:
 
 * Adaptive layout: below 900 logical pixels the planner is one column; from 900 pixels the form sits on the left (420 wide) and the results on the right; content width is capped (forms 560, lists 720, planner 1200) and centered.

@@ -85,6 +85,12 @@ class _PlannerScreenState extends ConsumerState<PlannerScreen> {
             tooltip: 'Perjalanan Tersimpan',
             onPressed: () => Navigator.pushNamed(context, AppRoutes.saved),
           ),
+          IconButton(
+            key: const Key('openLogsButton'),
+            icon: const Icon(Icons.receipt_long_outlined),
+            tooltip: 'Log aplikasi',
+            onPressed: () => Navigator.pushNamed(context, AppRoutes.logs),
+          ),
           if (storageMode != 'local')
             IconButton(
               key: const Key('logoutButton'),

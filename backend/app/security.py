@@ -6,6 +6,7 @@ from datetime import datetime, timedelta, timezone
 
 import jwt
 
+JWT_SECRET_IS_DEFAULT = "JWT_SECRET" not in os.environ
 JWT_SECRET = os.getenv("JWT_SECRET", "dev-secret-ganti-di-produksi-0123456789abcdef")
 JWT_ALGORITHM = "HS256"
 JWT_EXPIRE_DAYS = int(os.getenv("JWT_EXPIRE_DAYS", "7"))
