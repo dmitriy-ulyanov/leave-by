@@ -6,15 +6,15 @@ Cara membaca file ini:
 - Bagian **bertanda (FAKTA)** sudah terisi dari riwayat pekerjaan. Cek dan sesuaikan kalau ada yang tidak sesuai dengan yang benar-benar terjadi.
 - Bagian **bertanda (ISI SENDIRI)** harus ditulis dengan kata-kata sendiri. Pertanyaan pemandunya ada di bawahnya.
 
-## Alat AI yang dipakai (FAKTA)
+## Alat AI yang dipakai
 
 Claude (Anthropic) lewat aplikasi chat, dalam satu percakapan panjang dari awal sampai sekarang.
 
-## Cara saya memakai AI (ISI SENDIRI, boleh pakai kalimat ini kalau sesuai)
+## Cara saya memakai AI
 
 AI menulis draf kode, test, dan dokumen. Saya yang menentukan topik dan nama aplikasi, menyetujui rencana, menjalankan `flutter analyze` dan `flutter test` di komputer saya, mengirim hasilnya, dan membereskan masalah lingkungan di komputer saya sendiri. Kode baru dianggap selesai hanya setelah lulus di komputer saya.
 
-## Prompt per tugas (FAKTA, ringkasan apa yang saya minta)
+## Prompt per tugas
 
 | Tugas | Ringkasan prompt saya |
 |---|---|
@@ -28,7 +28,7 @@ AI menulis draf kode, test, dan dokumen. Saya yang menentukan topik dan nama apl
 
 Prompt lengkapnya ada di riwayat percakapan. Kalau dosen meminta, saya bisa menunjukkannya.
 
-## Bagian yang saya periksa dan perbaiki sendiri (ISI SENDIRI)
+## Bagian yang saya periksa dan perbaiki sendiri
 
 Berikut hal-hal yang memang terjadi di komputer saya. Tulis ulang dengan kata-kata sendiri, hanya yang benar-benar saya lakukan.
 
@@ -44,9 +44,7 @@ Tambahkan satu atau dua hal lain yang saya temukan atau ubah sendiri, misalnya:
 1. Apa satu kesalahan atau keanehan yang saya temukan di kode dari AI, dan bagaimana saya memperbaikinya?
 2. Bagian mana yang awalnya saya tidak paham lalu saya tanyakan?
 
-## Latihan: bisakah saya menjelaskan ini? (ISI SENDIRI, jawab dengan kata-kata sendiri)
-
-Dosen berhak meminta saya menjelaskan kode. Jawab pertanyaan ini di buku catatan, lalu cek dengan membuka file yang disebut.
+## Latihan: bisakah saya menjelaskan ini?
 
 1. Bagaimana `DepartureCalculator` menghitung waktu berangkat paling lambat, dan apa bedanya untuk moda berjadwal dan tanpa jadwal? (`lib/features/planner/domain/departure_calculator.dart`)
 2. Apa gunanya `SavedTripRepository` sebagai antarmuka, dan apa yang berubah ketika penyimpanan lokal diganti API? (`lib/features/saved_trips/data/`)
@@ -58,7 +56,7 @@ Dosen berhak meminta saya menjelaskan kode. Jawab pertanyaan ini di buku catatan
 
 ## P3: Generate arsitektur dari dokumen P2
 
-Alat AI: (isi)
+Alat AI: Claude (Anthropic)
 
 Prompt:
 
@@ -75,7 +73,7 @@ Keep to the stack, code rules and entities in the specification. Do not add feat
 
 Hasil: (tempel ringkasan atau tautan ke file hasil)
 
-Yang saya periksa atau ubah sendiri: (isi)
+Yang saya periksa atau ubah sendiri:
 
 ## Catatan untuk reviewer per tugas
 
