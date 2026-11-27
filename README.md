@@ -31,6 +31,8 @@ Pengguna memasukkan asal, tujuan, dan jam tiba yang dibutuhkan. Aplikasi menampi
 
 ## 5. Fitur yang tidak dikerjakan
 
+Bisa menjadi fitur lanjutan jika ingin dikembangkan lebih lanjut
+
 - Pemesanan tiket atau taksi dari dalam aplikasi
 - Data lalu lintas dan posisi kendaraan real-time
 - Notifikasi pengingat otomatis
