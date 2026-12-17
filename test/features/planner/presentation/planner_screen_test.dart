@@ -103,6 +103,29 @@ void main() {
     expect(find.byType(EmptyView), findsOneWidget);
   });
 
+  testWidgets('empty state: pasangan rute tanpa data menampilkan pesan belum tersedia', (tester) async {
+    await pumpScreen(tester, FakeRouteRepository(options: const []));
+    await tester.pumpAndSettle();
+    await fillForm(tester, time: '12:00');
+    await tester.tap(find.byKey(const Key('searchButton')));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(EmptyView), findsOneWidget);
+    expect(find.textContaining('belum tersedia'), findsOneWidget);
+    expect(find.textContaining('lebih longgar'), findsNothing);
+  });
+
+  testWidgets('empty state: opsi ada tetapi terlewat tetap menyarankan jam lebih longgar', (tester) async {
+    await pumpScreen(tester, FakeRouteRepository());
+    await tester.pumpAndSettle();
+    await fillForm(tester, time: '08:30');
+    await tester.tap(find.byKey(const Key('searchButton')));
+    await tester.pumpAndSettle();
+
+    expect(find.textContaining('lebih longgar'), findsOneWidget);
+    expect(find.textContaining('belum tersedia'), findsNothing);
+  });
+
   testWidgets('error state: tombol Coba Lagi memuat ulang data', (tester) async {
     final repo = FakeRouteRepository()..placesError = Exception('gagal');
     await pumpScreen(tester, repo);

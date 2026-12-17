@@ -229,6 +229,12 @@ class _PlannerScreenState extends ConsumerState<PlannerScreen> {
     final results = data.results;
     if (results == null) return const [];
     if (results.isEmpty) {
+      final searched = data.request;
+      if (data.routeUnavailable && searched != null) {
+        return [
+          EmptyView(message: 'Rute dari ${searched.origin} ke ${searched.destination} belum tersedia. Coba pasangan lokasi lain.'),
+        ];
+      }
       return const [EmptyView(message: 'Tidak ada opsi yang sempat dikejar. Coba jam tiba yang lebih longgar.')];
     }
     final request = data.request;
