@@ -8,6 +8,7 @@ class PlannerData {
     this.request,
     this.isSubmitting = false,
     this.searchError,
+    this.routeUnavailable = false,
   });
 
   final List<String> places;
@@ -15,12 +16,14 @@ class PlannerData {
   final TripRequest? request;
   final bool isSubmitting;
   final String? searchError;
+  final bool routeUnavailable;
 
   PlannerData copyWith({
     List<DepartureAdvice>? results,
     TripRequest? request,
     bool? isSubmitting,
     String? searchError,
+    bool? routeUnavailable,
     bool clearSearchError = false,
   }) {
     return PlannerData(
@@ -29,6 +32,7 @@ class PlannerData {
       request: request ?? this.request,
       isSubmitting: isSubmitting ?? this.isSubmitting,
       searchError: clearSearchError ? null : (searchError ?? this.searchError),
+      routeUnavailable: routeUnavailable ?? this.routeUnavailable,
     );
   }
 }

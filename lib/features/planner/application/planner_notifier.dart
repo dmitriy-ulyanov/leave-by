@@ -29,8 +29,19 @@ class PlannerNotifier extends AsyncNotifier<PlannerData> {
             options,
             now: ref.read(clockProvider)(),
           );
-      ref.read(appLoggerProvider).info('Pencarian rute selesai: ${advice.length} opsi');
-      state = AsyncData(current.copyWith(results: advice, request: request, isSubmitting: false, clearSearchError: true));
+      ref.read(appLoggerProvider).info(
+        'Pencarian rute selesai: ${advice.length} opsi'
+        '${options.isEmpty ? ' (data rute belum tersedia)' : ''}',
+      );
+      state = AsyncData(
+        current.copyWith(
+          results: advice,
+          request: request,
+          isSubmitting: false,
+          routeUnavailable: options.isEmpty,
+          clearSearchError: true,
+        ),
+      );
     } catch (error) {
       ref.read(appLoggerProvider).error('Pencarian rute gagal', error: error);
       state = AsyncData(current.copyWith(isSubmitting: false, searchError: 'Gagal memuat rute. Silakan coba lagi.'));
